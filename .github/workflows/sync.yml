@@ -3,9 +3,9 @@
 name: Sync Typst Packages Metadata
 
 on:
-  push:
-    branches:
-      - main
+  # push:
+  #   branches:
+  #     - main
   workflow_dispatch:
   schedule:
     - cron: "30 15 * * 0"
@@ -22,16 +22,23 @@ jobs:
 
       - name: Download & Convert
         run: |
-          url="https://packages.typst.org/preview/"
           path="temp"
           files=("index.json" "index.full.json")
+          base="https://packages.typst.org/preview"
           mkdir -p $path
-
-          for file in "${files[@]}"; do
-            echo "download $file"
-            curl -sS -o "$path/$file" "$url$file"
-            jq -c '.[]' "$path/$file" > ${file}l
+          pushd $path
+          for name in "${files[@]}"; do
+            echo "download $name"
+            url="${base}/${name}"
+            curl -fsSL --retry 2 "$url" -o "$name"
+            if [[ -s "$name" ]]; then
+              jq -c '.[]' "$name" > ${name}l
+            fi
+            if [[ -s "${name}l" ]]; then
+              mv "${name}l" ../
+            fi
           done
+          popd
 
       - name: Git auto commit
         uses: stefanzweifel/git-auto-commit-action@v7
