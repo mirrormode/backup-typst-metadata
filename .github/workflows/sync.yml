@@ -25,18 +25,22 @@ jobs:
           path="temp"
           files=("index.json" "index.full.json")
           base="https://packages.typst.org/preview"
+
           mkdir -p $path
           pushd $path
           for name in "${files[@]}"; do
             echo "download $name"
             url="${base}/${name}"
-            curl -fsSL --retry 2 "$url" -o "$name"
-            if [[ -s "$name" ]]; then
-              jq -c '.[]' "$name" > ${name}l
+            file="${name}"
+            target="${name}l"
+            curl -fsSL --retry 2 "$url" -o $file
+            if [[ -s "$file" ]]; then
+              jq -c '.[]' "$file" > "$target"
             fi
-            if [[ -s "${name}l" ]]; then
-              mv "${name}l" ../
+            if [[ -s "${target}" ]]; then
+              mv "${target}" ../
             fi
+            sleep 1
           done
           popd
 
